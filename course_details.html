@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ course.course_name }} - Skill Sharing</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .rating-star {
+            color: #FFD700;
+            font-size: 1.2rem;
+        }
+        .course-header {
+            background-color: #f8f9fa;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <!-- Back button -->
+        <a href="{{ url_for('client_dashboard') }}" class="btn btn-outline-secondary mb-4">← Back to Courses</a>
+        
+        <!-- Course Header -->
+        <div class="course-header">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h1>{{ course.course_name }}</h1>
+                    <p class="lead">{{ course.skill_level }} • {{ course.duration }}</p>
+                </div>
+                <div class="text-end">
+                    {% if avg_rating %}
+                        <div class="rating-star">
+                            {% for i in range(5) %}
+                                {% if i < avg_rating|int %}
+                                    ★
+                                {% else %}
+                                    ☆
+                                {% endif %}
+                            {% endfor %}
+                            <span>({{ avg_rating }})</span>
+                        </div>
+                        <small>{{ reviews|length }} reviews</small>
+                    {% else %}
+                        <div class="text-muted">No ratings yet</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Content -->
+        <div class="row">
+            <div class="col-md-8">
+                <h3>Course Description</h3>
+                <p class="text-muted">{{ course.description }}</p>
+                
+                <h3 class="mt-5">About the Instructor</h3>
+                <div class="d-flex align-items-center mb-4">
+                    <div class="me-3">
+                        <div class="bg-secondary rounded-circle" style="width: 50px; height: 50px;"></div>
+                    </div>
+                    <div>
+                        <h5 class="mb-0">{{ provider.name }}</h5>
+                        <small class="text-muted">Skill Provider</small>
+                    </div>
+                </div>
+                
+                <!-- Reviews Section -->
+                <h3 class="mt-5">Reviews</h3>
+                {% if reviews %}
+                    {% for review in reviews %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h5>{{ review.client.name }}</h5>
+                                    <div class="rating-star">
+                                        {% for i in range(5) %}
+                                            {% if i < review.rating %}
+                                                ★
+                                            {% else %}
+                                                ☆
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <p class="card-text">{{ review.review }}</p>
+                                <small class="text-muted">{{ review.created_at.strftime('%B %d, %Y') }}</small>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No reviews yet.</p>
+                {% endif %}
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        {% if not purchased %}
+                            <form action="{{ url_for('buy_course', course_id=course.id) }}" method="POST">
+                                <button type="submit" class="btn btn-success w-100 mb-3">Buy Course</button>
+                            </form>
+                            
+                            <form action="{{ url_for('add_to_wishlist', course_id=course.id) }}" method="POST">
+                                <button type="submit" class="btn btn-outline-primary w-100">
+                                    {% if in_wishlist %}
+                                        ✓ In Wishlist
+                                    {% else %}
+                                        Add to Wishlist
+                                    {% endif %}
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="#" class="btn btn-primary w-100 mb-3">Access Course Materials</a>
+                            
+                            {% if not reviews or not reviews|selectattr('client_id', 'equalto', current_user.id)|list %}
+                                <a href="{{ url_for('submit_review', course_id=course.id) }}" class="btn btn-outline-secondary w-100">
+                                    Write a Review
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
