@@ -1,0 +1,15 @@
+<!-- templates/view_material.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ material.title if material.title else 'Untitled Material' }}</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body class="container py-5">
+    <h1>{{ material.title }}</h1>
+    <p><strong>Type:</strong> {{ material.material_type }}</p>
+    <p><strong>Access Link:</strong> <a href="{{ material.link if material.link else '#' }}" target="_blank">{{ material.link if material.link else 'No Link Available' }}</a></p>
+    <a href="{{ url_for('your_courses') }}" class="btn btn-secondary mt-4">Back to Your Courses</a>
+</body>
+</html>
