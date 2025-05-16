@@ -135,7 +135,7 @@ def load_user(user_id):
 def home():
     # Fetch all courses from the database
     courses = Course.query.all()
-    return render_template('home.html', courses=courses)
+    return render_template('index.html', courses=courses)
 
 
 app.permanent_session_lifetime = timedelta(minutes=10)
