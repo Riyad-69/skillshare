@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Provider dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+  <div>
+    <h1 class="h2 mb-1">Provider dashboard</h1>
+    <p class="text-muted mb-0">Manage your courses, materials, and students.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('provider.course_new') }}">
+    <i class="bi bi-plus-lg"></i> New course
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small text-uppercase">Courses</div>
+      <div class="h3 mb-0">{{ courses|length }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small text-uppercase">Students</div>
+      <div class="h3 mb-0">{{ students }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small text-uppercase">Demo revenue</div>
+      <div class="h3 mb-0">${{ '%.2f'|format(revenue) }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small text-uppercase">Average rating</div>
+      <div class="h3 mb-0">{{ average_rating }} <span class="fs-6 text-warning">★</span></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">Your courses</span>
+    <span class="small text-muted">{{ courses|length }} total</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Course</th>
+          <th scope="col">Status</th>
+          <th scope="col">Price</th>
+          <th scope="col">Students</th>
+          <th scope="col">Rating</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in courses %}
+          <tr>
+            <td>
+              <a class="fw-semibold text-decoration-none" href="{{ url_for('main.course_detail', course_id=course.id) }}">
+                {{ course.title }}
+              </a>
+              <div class="small text-muted">{{ course.category }} · {{ course.level }}</div>
+            </td>
+            <td>
+              {% if course.is_published %}
+                <span class="badge text-bg-success">Published</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Hidden</span>
+              {% endif %}
+            </td>
+            <td>{{ 'Free' if course.is_free else '$%.2f'|format(course.price) }}</td>
+            <td>{{ course.enrollment_count }}</td>
+            <td>{{ course.average_rating }}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-dark" href="{{ url_for('provider.course_edit', course_id=course.id) }}">Edit</a>
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('provider.materials', course_id=course.id) }}">Materials</a>
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('provider.students', course_id=course.id) }}">Students</a>
+              <form class="d-inline" method="post" action="{{ url_for('provider.course_toggle_publish', course_id=course.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-warning" type="submit">
+                  {{ 'Hide' if course.is_published else 'Publish' }}
+                </button>
+              </form>
+              <form class="d-inline" method="post" action="{{ url_for('provider.course_delete', course_id=course.id) }}"
+                    onsubmit="return confirm('Delete this course and all its materials? This cannot be undone.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">
+            No courses yet. <a href="{{ url_for('provider.course_new') }}">Create your first course</a>.
+          </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

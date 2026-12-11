@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ material.title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('client.dashboard') }}">My learning</a></li>
+    <li class="breadcrumb-item">
+      <a href="{{ url_for('client.course_materials', course_id=material.course_id) }}">{{ material.course.title|truncate(40) }}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ material.title|truncate(40) }}</li>
+  </ol>
+</nav>
+
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <span class="badge text-bg-light border mb-2">{{ material.kind|title }} material</span>
+        <h1 class="h3">{{ material.title }}</h1>
+        <p class="text-muted small">
+          From <a href="{{ url_for('main.course_detail', course_id=material.course_id) }}">{{ material.course.title }}</a>
+          by {{ material.course.provider.name }}
+        </p>
+        <div class="border rounded-3 bg-body-tertiary p-3 my-4" style="white-space: pre-wrap;">{{ material.content }}</div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span class="small text-muted">
+            <i class="bi bi-eye"></i> {{ remaining }} of {{ config.MATERIAL_ACCESS_LIMIT }} views remaining for this item
+          </span>
+          <a class="btn btn-outline-secondary btn-sm"
+             href="{{ url_for('client.course_materials', course_id=material.course_id) }}">Back to materials</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

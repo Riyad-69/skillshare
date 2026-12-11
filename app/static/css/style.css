@@ -1,0 +1,93 @@
+:root {
+  --brand-ink: #14213d;
+  --brand-accent: #fca311;
+}
+
+body {
+  background-color: #f7f8fb;
+}
+
+.hero {
+  background: linear-gradient(135deg, #14213d 0%, #243b6b 55%, #3a5a9b 100%);
+  color: #fff;
+  border-radius: 1.25rem;
+}
+
+.hero .lead {
+  max-width: 46ch;
+}
+
+.course-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.course-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.75rem 1.5rem rgba(20, 33, 61, 0.12) !important;
+}
+
+.avatar-initial {
+  display: inline-flex;
+  width: 1.7rem;
+  height: 1.7rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--brand-accent);
+  color: #14213d;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.stat-card {
+  border: 0;
+  background: #fff;
+}
+
+.chat-window {
+  height: 60vh;
+  overflow-y: auto;
+  background: #eef1f6;
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+.message-row {
+  display: flex;
+  margin-bottom: 0.6rem;
+}
+
+.message-row.mine {
+  justify-content: flex-end;
+}
+
+.message-bubble {
+  max-width: 75%;
+  padding: 0.55rem 0.85rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(20, 33, 61, 0.08);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.message-row.mine .message-bubble {
+  background: #243b6b;
+  color: #fff;
+}
+
+.message-meta {
+  display: block;
+  font-size: 0.7rem;
+  opacity: 0.65;
+  margin-top: 0.2rem;
+}
+
+.list-group-item.unread {
+  border-left: 4px solid #fca311;
+  background: #fffdf6;
+}
+
+.chart-box {
+  min-height: 280px;
+}

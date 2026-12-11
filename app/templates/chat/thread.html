@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Chat · {{ course.title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('chat.inbox') }}">Messages</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ other.name }} · {{ course.title|truncate(30) }}</li>
+  </ol>
+</nav>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm" id="chat-app"
+         data-course-id="{{ course.id }}"
+         data-other-id="{{ other.id }}"
+         data-current-id="{{ current_user.id }}">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-semibold">{{ other.name }}</div>
+          <div class="small text-muted">{{ course.title }}</div>
+        </div>
+        <span class="badge text-bg-light border" id="chat-status">Connecting…</span>
+      </div>
+      <div class="card-body">
+        <div class="chat-window" id="chat-window">
+          {% for message in messages %}
+            <div class="message-row {{ 'mine' if message.sender_id == current_user.id else '' }}">
+              <div class="message-bubble">
+                {{ message.body }}
+                <span class="message-meta">
+                  {{ 'You' if message.sender_id == current_user.id else message.sender.name }}
+                  · {{ message.created_at.strftime('%d %b %H:%M') }}
+                </span>
+              </div>
+            </div>
+          {% else %}
+            <p class="text-center text-muted small my-4">No messages yet. Start the conversation below.</p>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="card-footer bg-body">
+        <form method="post" id="chat-form"
+              action="{{ url_for('chat.send_message', course_id=course.id, other_id=other.id) }}">
+          {{ form.hidden_tag() }}
+          <div class="input-group">
+            {{ form.body(class="form-control", id="chat-input", rows="1", placeholder="Write a message…", maxlength="2000", autocomplete="off") }}
+            <button class="btn btn-primary" type="submit" id="chat-send">
+              <i class="bi bi-send"></i> Send
+            </button>
+          </div>
+          <div class="form-text">Messages are stored and delivered live when both of you are online.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Materials · {{ course.title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('client.dashboard') }}">My learning</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ course.title|truncate(48) }}</li>
+  </ol>
+</nav>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-3">
+  <div>
+    <h1 class="h2 mb-1">{{ course.title }}</h1>
+    <p class="text-muted mb-0">Course materials · each item can be opened {{ limit }} times.</p>
+  </div>
+  <a class="btn btn-outline-primary"
+     href="{{ url_for('chat.thread', course_id=course.id, other_id=course.provider_id) }}">
+    <i class="bi bi-chat-dots"></i> Message instructor
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="list-group list-group-flush">
+        {% for material in course.materials %}
+          {% set used = usage.get(material.id, 0) %}
+          <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
+            <div>
+              <div class="fw-semibold">
+                <i class="bi {{ 'bi-link-45deg' if material.kind == 'link' else 'bi-file-text' }} me-1"></i>
+                {{ material.title }}
+              </div>
+              <div class="small text-muted">
+                {{ material.kind|title }} · {{ used }} of {{ limit }} views used
+              </div>
+            </div>
+            <div class="text-nowrap">
+              {% if used >= limit %}
+                <span class="badge text-bg-warning">View limit reached</span>
+              {% else %}
+                <a class="btn btn-sm btn-outline-primary"
+                   href="{{ url_for('client.open_material', material_id=material.id) }}">Open</a>
+              {% endif %}
+            </div>
+          </div>
+        {% else %}
+          <div class="list-group-item text-muted">The instructor has not added materials yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-muted">Course progress</h2>
+        <p class="small text-muted mb-3">
+          Materials are limited to {{ limit }} opens per item to keep the demo fair.
+        </p>
+        <dl class="row small mb-0">
+          <dt class="col-7 fw-normal text-muted">Materials</dt>
+          <dd class="col-5 text-end mb-1">{{ course.materials|length }}</dd>
+          <dt class="col-7 fw-normal text-muted">Instructor</dt>
+          <dd class="col-5 text-end mb-1">{{ course.provider.name }}</dd>
+          <dt class="col-7 fw-normal text-muted">Duration</dt>
+          <dd class="col-5 text-end mb-0">{{ course.duration_weeks }} weeks</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

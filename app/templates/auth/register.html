@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field %}
+{% block title %}Create account{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-9 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-1">Create your account</h1>
+        <p class="text-muted mb-4">Learn new skills or share the ones you already have.</p>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row">
+            <div class="col-md-6">{{ render_field(form.name) }}</div>
+            <div class="col-md-6">{{ render_field(form.email) }}</div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">{{ render_field(form.phone) }}</div>
+            <div class="col-md-6">{{ render_field(form.address) }}</div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">{{ render_field(form.password) }}</div>
+            <div class="col-md-6">{{ render_field(form.confirm_password) }}</div>
+          </div>
+          {{ render_field(form.role) }}
+          <p class="small text-muted">Passwords must be at least 8 characters and are stored as hashes.</p>
+          {{ form.submit(class="btn btn-primary w-100") }}
+        </form>
+        <p class="text-center small text-muted mt-3 mb-0">
+          Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

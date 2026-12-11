@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field %}
+{% block title %}Review · {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.course_detail', course_id=course.id) }}">{{ course.title|truncate(40) }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Review</li>
+      </ol>
+    </nav>
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-1">{{ 'Update your review' if existing else 'Write a review' }}</h1>
+        <p class="text-muted mb-4">Share honest feedback to help other learners.</p>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          {{ render_field(form.rating) }}
+          {{ render_field(form.comment, rows=5) }}
+          <div class="d-flex gap-2">
+            {{ form.submit(class="btn btn-primary") }}
+            <a class="btn btn-outline-secondary" href="{{ url_for('main.course_detail', course_id=course.id) }}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

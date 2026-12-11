@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}My courses{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-3">
+  <div>
+    <h1 class="h2 mb-1">My courses</h1>
+    <p class="text-muted mb-0">Everything you have enrolled in.</p>
+  </div>
+  <a class="btn btn-outline-dark" href="{{ url_for('client.wishlist') }}">
+    <i class="bi bi-heart"></i> Wishlist
+  </a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Course</th>
+          <th scope="col">Provider</th>
+          <th scope="col">Enrolled</th>
+          <th scope="col">Price paid</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for enrollment in enrollments %}
+          <tr>
+            <td>
+              <a class="fw-semibold text-decoration-none"
+                 href="{{ url_for('main.course_detail', course_id=enrollment.course.id) }}">
+                {{ enrollment.course.title }}
+              </a>
+              <div class="small text-muted">{{ enrollment.course.category }} · {{ enrollment.course.level }}</div>
+            </td>
+            <td>{{ enrollment.course.provider.name }}</td>
+            <td class="text-nowrap">{{ enrollment.enrolled_at.strftime('%d %b %Y') }}</td>
+            <td>{{ 'Free' if enrollment.price_paid|float <= 0 else '$%.2f'|format(enrollment.price_paid) }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-success"
+                 href="{{ url_for('client.course_materials', course_id=enrollment.course.id) }}">Materials</a>
+              <a class="btn btn-sm btn-outline-primary"
+                 href="{{ url_for('chat.thread', course_id=enrollment.course.id, other_id=enrollment.course.provider_id) }}">Message</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No enrollments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

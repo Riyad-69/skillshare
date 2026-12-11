@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Not allowed{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <div class="display-4 text-danger mb-2"><i class="bi bi-shield-lock"></i></div>
+  <h1 class="h3">You do not have access</h1>
+  <p class="text-muted">This page or resource belongs to another account.</p>
+  <a class="btn btn-primary" href="{{ url_for('main.index') }}">Back to home</a>
+</div>
+{% endblock %}

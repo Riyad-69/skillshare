@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stars, course_card %}
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('main.courses') }}">Courses</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ course.title|truncate(48) }}</li>
+  </ol>
+</nav>
+
+{% if not course.is_published %}
+  <div class="alert alert-warning">
+    <i class="bi bi-eye-slash"></i> This course is unpublished. Only you and administrators can see it.
+  </div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      <span class="badge text-bg-light border">{{ course.category }}</span>
+      <span class="badge text-bg-secondary">{{ course.level }}</span>
+      <span class="badge text-bg-light border">{{ course.duration_weeks }} weeks</span>
+    </div>
+    <h1 class="h2">{{ course.title }}</h1>
+    <p class="text-muted">
+      by <a href="{{ url_for('main.provider_profile', user_id=course.provider_id) }}">{{ course.provider.name }}</a>
+      · {{ stars(course.average_rating) }} {{ course.average_rating }} ({{ reviews|length }} review{{ '' if reviews|length == 1 else 's' }})
+    </p>
+
+    {% if course.summary %}<p class="lead">{{ course.summary }}</p>{% endif %}
+    <div class="card card-body shadow-sm mb-4">
+      <h2 class="h5">About this course</h2>
+      <p class="mb-0" style="white-space: pre-wrap;">{{ course.description or 'No description provided yet.' }}</p>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-collection"></i> Course materials</span>
+        <span class="small text-muted">{{ course.materials|length }} item{{ '' if course.materials|length == 1 else 's' }}</span>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for material in course.materials %}
+          <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
+            <div>
+              <i class="bi {{ 'bi-link-45deg' if material.kind == 'link' else 'bi-file-text' }} me-1"></i>
+              {{ material.title }}
+            </div>
+            {% if enrolled %}
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('client.open_material', material_id=material.id) }}">
+                Open <i class="bi bi-box-arrow-up-right"></i>
+              </a>
+            {% else %}
+              <span class="text-muted small"><i class="bi bi-lock"></i> Enroll to unlock</span>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="list-group-item text-muted">The instructor has not added materials yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Reviews</span>
+        {% if enrolled %}
+          <a class="btn btn-sm btn-outline-dark" href="{{ url_for('client.review', course_id=course.id) }}">
+            {{ 'Edit your review' if reviews|selectattr('client_id', 'equalto', current_user.id)|list else 'Write a review' }}
+          </a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% for review in reviews %}
+          <div class="{{ 'border-bottom pb-3 mb-3' if not loop.last else '' }}">
+            <div class="d-flex justify-content-between">
+              <strong>{{ review.client.name }}</strong>
+              <span>{{ stars(review.rating) }}</span>
+            </div>
+            <p class="mb-0 text-secondary">{{ review.comment or 'No written comment.' }}</p>
+            <small class="text-muted">{{ review.created_at.strftime('%d %b %Y') }}</small>
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No reviews yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="h3 mb-0">{{ 'Free' if course.is_free else '$%.2f'|format(course.price) }}</span>
+          <span class="text-muted small">{{ course.enrollment_count }} enrolled</span>
+        </div>
+
+        {% if is_owner %}
+          <div class="d-grid gap-2">
+            <a class="btn btn-dark" href="{{ url_for('provider.course_edit', course_id=course.id) }}">Edit course</a>
+            <a class="btn btn-outline-dark" href="{{ url_for('provider.materials', course_id=course.id) }}">Manage materials</a>
+            <a class="btn btn-outline-secondary" href="{{ url_for('provider.students', course_id=course.id) }}">View students</a>
+          </div>
+        {% elif enrolled %}
+          <div class="d-grid gap-2">
+            <a class="btn btn-success" href="{{ url_for('client.course_materials', course_id=course.id) }}">
+              <i class="bi bi-play-circle"></i> Continue learning
+            </a>
+            <a class="btn btn-outline-primary" href="{{ url_for('chat.thread', course_id=course.id, other_id=course.provider_id) }}">
+              <i class="bi bi-chat-dots"></i> Message instructor
+            </a>
+          </div>
+        {% elif current_user.is_authenticated and current_user.is_client %}
+          <form method="post" action="{{ url_for('client.enroll', course_id=course.id) }}" class="d-grid">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-primary" type="submit">
+              <i class="bi bi-bag-plus"></i> Enroll now
+            </button>
+          </form>
+          <p class="small text-muted mt-2 mb-0">Demo checkout: no payment is processed.</p>
+        {% elif not current_user.is_authenticated %}
+          <a class="btn btn-primary w-100" href="{{ url_for('auth.login', next=request.path) }}">Sign in to enroll</a>
+        {% endif %}
+
+        {% if current_user.is_authenticated and current_user.is_client and not is_owner %}
+          <form method="post" action="{{ url_for('client.toggle_wishlist', course_id=course.id) }}" class="mt-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-secondary w-100" type="submit">
+              <i class="bi {{ 'bi-heart-fill' if in_wishlist else 'bi-heart' }}"></i>
+              {{ 'Remove from wishlist' if in_wishlist else 'Save to wishlist' }}
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-muted">Instructor</h2>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="avatar-initial">{{ course.provider.name[0]|upper }}</span>
+          <a class="fw-semibold text-decoration-none" href="{{ url_for('main.provider_profile', user_id=course.provider_id) }}">
+            {{ course.provider.name }}
+          </a>
+        </div>
+        <p class="small text-muted mb-0">{{ course.provider.bio or 'No biography yet.' }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if related %}
+  <h2 class="h4 mt-5 mb-3">More in {{ course.category }}</h2>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for item in related %}{{ course_card(item) }}{% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

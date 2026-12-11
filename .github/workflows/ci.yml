@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests (Python ${{ matrix.python-version }}, SQLite)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Byte-compile the package
+        run: python -m compileall -q app
+
+      - name: Run tests with coverage
+        run: pytest --cov=app --cov-report=term-missing
+
+      - name: Verify the app can be imported and routes registered
+        env:
+          FLASK_APP: run.py
+          FLASK_ENV: testing
+        run: flask routes
+
+  mysql:
+    name: Tests (MySQL 8)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: skillshare_test
+          MYSQL_USER: skillshare
+          MYSQL_PASSWORD: skillshare
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+          --default-authentication-plugin=mysql_native_password
+    env:
+      TEST_DATABASE_URL: mysql+pymysql://skillshare:skillshare@127.0.0.1:3306/skillshare_test?charset=utf8mb4
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests against MySQL
+        run: pytest -q

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_macros.html" import course_card %}
+{% block title %}Browse courses{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-3">
+  <div>
+    <h1 class="h2 mb-1">Browse courses</h1>
+    <p class="text-muted mb-0">{{ pagination.total }} published course{{ '' if pagination.total == 1 else 's' }}</p>
+  </div>
+</div>
+
+<form class="card card-body shadow-sm mb-4" method="get" action="{{ url_for('main.courses') }}">
+  <div class="row g-3 align-items-end">
+    <div class="col-lg-4">
+      <label class="form-label" for="q">Search</label>
+      <input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Title, topic, keyword…">
+    </div>
+    <div class="col-sm-6 col-lg-2">
+      <label class="form-label" for="category">Category</label>
+      <select class="form-select" id="category" name="category">
+        <option value="">All</option>
+        {% for item in categories %}
+          <option value="{{ item }}" {{ 'selected' if item == selected_category else '' }}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+      <label class="form-label" for="level">Level</label>
+      <select class="form-select" id="level" name="level">
+        <option value="">Any</option>
+        {% for item in ['Beginner', 'Intermediate', 'Advanced'] %}
+          <option value="{{ item }}" {{ 'selected' if item == selected_level else '' }}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+      <label class="form-label" for="max_price">Max price</label>
+      <input class="form-control" id="max_price" name="max_price" type="number" min="0" step="1"
+             value="{{ max_price if max_price is not none else '' }}" placeholder="Any">
+    </div>
+    <div class="col-sm-6 col-lg-2 d-grid">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+    </div>
+  </div>
+  <div class="row g-2 mt-2">
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label" for="sort">Sort by</label>
+      <select class="form-select" id="sort" name="sort">
+        <option value="newest" {{ 'selected' if sort == 'newest' else '' }}>Newest</option>
+        <option value="price_low" {{ 'selected' if sort == 'price_low' else '' }}>Price: low to high</option>
+        <option value="price_high" {{ 'selected' if sort == 'price_high' else '' }}>Price: high to low</option>
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3 d-flex align-items-end">
+      <a class="btn btn-link px-0" href="{{ url_for('main.courses') }}">Reset filters</a>
+    </div>
+  </div>
+</form>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+  {% for course in courses %}
+    {{ course_card(course) }}
+  {% else %}
+    <div class="col-12"><div class="alert alert-warning mb-0">No courses match those filters.</div></div>
+  {% endfor %}
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-4" aria-label="Course pages">
+  <ul class="pagination justify-content-center">
+    <li class="page-item {{ 'disabled' if not pagination.has_prev else '' }}">
+      <a class="page-link" href="{{ url_for('main.courses', page=pagination.prev_num, q=q, category=selected_category, level=selected_level, max_price=max_price, sort=sort) }}">Previous</a>
+    </li>
+    {% for page in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if page %}
+        <li class="page-item {{ 'active' if page == pagination.page else '' }}">
+          <a class="page-link" href="{{ url_for('main.courses', page=page, q=q, category=selected_category, level=selected_level, max_price=max_price, sort=sort) }}">{{ page }}</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+      {% endif %}
+    {% endfor %}
+    <li class="page-item {{ 'disabled' if not pagination.has_next else '' }}">
+      <a class="page-link" href="{{ url_for('main.courses', page=pagination.next_num, q=q, category=selected_category, level=selected_level, max_price=max_price, sort=sort) }}">Next</a>
+    </li>
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}
