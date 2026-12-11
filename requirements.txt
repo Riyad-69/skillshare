@@ -8,6 +8,8 @@ Flask-Migrate>=4.1,<5
 python-dotenv>=1.0,<2
 email-validator>=2.2,<3
 PyMySQL>=1.1,<2
+# PyMySQL needs this for MySQL 8's default caching_sha2_password authentication.
+cryptography>=42,<47
 
 # Development / test tooling
 pytest>=8.3,<10
